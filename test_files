@@ -1,10 +1,16 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>My First Website</title>
-</head>
-<body>
-    <h1>Hello World</h1>
-    <p>Learning HTML validation.</p>
-</body>
-</html>
+
+from stack import Stack
+
+my_stack = Stack()
+
+my_stack.push(("html", 1))
+my_stack.push(("head", 2))
+my_stack.push(("title", 3))
+
+print("Top item:", my_stack.peek())
+
+print("Removed item:", my_stack.pop())
+
+print("New top item:", my_stack.peek())
+
+print("Is stack empty?", my_stack.is_empty())
