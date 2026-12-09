@@ -10,8 +10,8 @@ VOID_TAGS = {
 def validate(tokens):
     stack = Stack()
 
-    doctype_seen = False
-    root_seen = False
+    has_doctype = False
+    has_root = False
     root_closed = False
 
     root_children = []
@@ -19,11 +19,11 @@ def validate(tokens):
     for token in tokens:
         kind, value, line, self_closing = token
 
-        # Ignore comments
+        # to Ignore comments
         if kind == "COMMENT":
             continue
 
-        # Check text
+        # to Check text
         if kind == "TEXT":
             if stack.is_empty():
                 if value.strip():
@@ -39,22 +39,23 @@ def validate(tokens):
 
             continue
 
-        # Check doctype
+        
+        # to Check doctype
         if kind == "DOCTYPE":
-            if doctype_seen:
+            if has_doctype:
                 raise ValueError(
                     f"Line {line}: Duplicate doctype"
                 )
 
-            if root_seen:
+            if has_root:
                 raise ValueError(
                     f"Line {line}: Doctype must come before html"
                 )
 
-            doctype_seen = True
+            has_doctype = True
             continue
 
-        # Check opening tags
+        # to Check opening tags
         if kind == "START":
             name = value
 
@@ -63,7 +64,7 @@ def validate(tokens):
                     f"Line {line}: Element after html root"
                 )
 
-            if not doctype_seen:
+            if not has_doctype:
                 raise ValueError(
                     f"Line {line}: Doctype must come before html"
                 )
@@ -71,7 +72,7 @@ def validate(tokens):
             # Start the HTML root
             if stack.is_empty():
 
-                if root_seen or name != "html":
+                if not has_root or name != "html":
                     raise ValueError(
                         f"Line {line}: Expected <html> root"
                     )
@@ -81,7 +82,7 @@ def validate(tokens):
                         f"Line {line}: html cannot be self-closing"
                     )
 
-                root_seen = True
+                has_root = True
                 stack.push((name, line))
                 continue
 
@@ -162,10 +163,10 @@ def validate(tokens):
             f"Line {opening_line}: Unclosed <{name}> tag"
         )
 
-    if not doctype_seen:
+    if not has_doctype:
         raise ValueError("Line 1: Missing <!DOCTYPE html>")
 
-    if not root_seen:
+    if not has_root:
         raise ValueError("Line 1: Missing <html> root")
 
     if not root_closed:
