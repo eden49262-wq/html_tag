@@ -60,7 +60,7 @@ def parse_attributes(content, position, line):
             self_closing = True
             break
 
-        # Read attribute name
+        # Read or recognize attribute name
         start = position
 
         while position < len(content):
@@ -76,11 +76,11 @@ def parse_attributes(content, position, line):
                 f"Line {line}: Invalid attribute"
             )
 
-        # Skip spaces after attribute name
+        # Skip spaces after the attribute name
         while position < len(content) and content[position].isspace():
             position += 1
 
-        # Check attribute value
+        # Check for attribute value
         if position < len(content) and content[position] == '=':
             position += 1
 
@@ -121,7 +121,7 @@ def tokenize(source):
 
     while i < len(source):
 
-        # Recognize normal text
+        # Recognize or identify normal text
         if source[i] != '<':
             start = i
 
@@ -135,7 +135,7 @@ def tokenize(source):
 
         start_line = line
 
-        # Recognize comments
+        # Recognize or identify comments
         if source.startswith("<!--", i):
             end = source.find("-->", i + 4)
 
@@ -151,11 +151,11 @@ def tokenize(source):
             i = end + 3
             continue
 
-        # Find the end of the tag, ignoring > inside quotes
+        # Find the end  the tag, ignoring > inside thequotes
         end = find_tag_end(source, i, line)
         content = source[i + 1:end]
 
-        # Recognize doctype
+        # Recognize or identify doctype
         if content.startswith('!'):
             parts = content[1:].strip().lower().split()
 
@@ -166,7 +166,7 @@ def tokenize(source):
 
             tokens.append(("DOCTYPE", "html", line, False))
 
-        # Recognize closing tags
+        # Recognize or identify closing tags
         elif content.startswith('/'):
             name, position = parse_name(content, 1, line)
 
@@ -180,7 +180,7 @@ def tokenize(source):
 
             tokens.append(("END", name.lower(), line, False))
 
-        # Recognize opening tags
+        # Recognize or identify opening tags
         else:
             name, position = parse_name(content, 0, line)
 
