@@ -19,11 +19,11 @@ def validate(tokens):
     for token in tokens:
         kind, value, line, self_closing = token
 
-        # to Ignore comments
+        # to Ignore comments cuz they has no effectin html
         if kind == "COMMENT":
             continue
 
-        # to Check text
+        # to Check text and validate it
         if kind == "TEXT":
             if stack.is_empty():
                 if value.strip():
@@ -40,7 +40,7 @@ def validate(tokens):
             continue
 
         
-        # to Check doctype
+        # to Check  the doctype
         if kind == "DOCTYPE":
             if has_doctype:
                 raise ValueError(
@@ -55,7 +55,7 @@ def validate(tokens):
             has_doctype = True
             continue
 
-        # to Check opening tags
+        # to Check the existance of opening tags
         if kind == "START":
             name = value
 
@@ -69,7 +69,7 @@ def validate(tokens):
                     f"Line {line}: Doctype must come before html"
                 )
 
-            # Start the HTML root
+            # Start the HTML root elements
             if stack.is_empty():
 
                 if not has_root or name != "html":
@@ -86,7 +86,7 @@ def validate(tokens):
                 stack.push((name, line))
                 continue
 
-            # Check the two direct children of html
+            # Check the two direct children of html which exist in the code
             if stack.peek()[0] == "html":
 
                 if name == "head" and len(root_children) == 0:
@@ -108,7 +108,7 @@ def validate(tokens):
                 stack.push((name, line))
                 continue
 
-            # Structural tags cannot appear elsewhere
+            # Structural tags which does not exist elsewhere
             if name in {"html", "head", "body"}:
                 raise ValueError(
                     f"Line {line}: Structural tag in wrong position"
@@ -118,7 +118,7 @@ def validate(tokens):
             if name in VOID_TAGS:
                 continue
 
-            # Ordinary tags must have closing tags
+            # common tags must have closing tags
             if self_closing:
                 raise ValueError(
                     f"Line {line}: <{name}/> is not allowed"
@@ -126,7 +126,7 @@ def validate(tokens):
 
             stack.push((name, line))
 
-        # Check closing tags
+        # Check  the closing tags
         elif kind == "END":
 
             name = value
@@ -155,8 +155,8 @@ def validate(tokens):
 
                 root_closed = True
 
-    # Check for unclosed tags
-    if not stack.is_empty():
+    # Check if unclosed tags
+    if not stack.is_empty(): 
         name, opening_line = stack.peek()
 
         raise ValueError(
